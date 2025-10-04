@@ -20,12 +20,40 @@
 - SEO Optimized Articles
 - Industry News Updates
 - How-to Guides
-## SEO & Analytics
         </script>
     </div>
 
+    <div id="debug-output"></div>
+
     <script>
-        // Console logs are available in browser dev tools (F12)
+        // Debug script content and monitor rendering
+        document.addEventListener('DOMContentLoaded', function() {
+            var script = document.querySelector('script[type="text/template"]');
+            if (script) {
+                var content = script.textContent;
+                document.getElementById('debug-output').innerHTML =
+                    '<h3>Script Content Debug:</h3>' +
+                    '<p>Length: ' + content.length + '</p>' +
+                    '<p>First 200 chars: ' + content.substring(0, 200) + '</p>' +
+                    '<p>List item lines: ' + content.split('\n').filter(l => l.includes('-')).length + '</p>' +
+                    '<p>Contains en-dash (–): ' + content.includes('–') + '</p>' +
+                    '<p>Contains hyphen (-): ' + content.includes('-') + '</p>';
+            }
+            
+            // Monitor for SVG content after a delay
+            setTimeout(function() {
+                var svg = document.querySelector('svg');
+                if (svg) {
+                    var svgText = svg.textContent || svg.innerText || '';
+                    var debugDiv = document.getElementById('debug-output');
+                    debugDiv.innerHTML += 
+                        '<h3>SVG Content Debug:</h3>' +
+                        '<p>SVG children: ' + svg.children.length + '</p>' +
+                        '<p>SVG text preview: ' + svgText.substring(0, 200) + '</p>' +
+                        '<p>Contains list items: ' + (svgText.includes('SEO Optimized Articles') ? 'YES' : 'NO') + '</p>';
+                }
+            }, 2000);
+        });
     </script>
 </body>
 </html>

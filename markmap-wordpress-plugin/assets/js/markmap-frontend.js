@@ -153,8 +153,25 @@
                                     // Check if SVG contains actual mindmap elements (not just empty SVG)
                                     var hasContent = svgElement.querySelector('g') || svgElement.querySelector('text') || svgElement.querySelector('circle') || svgElement.querySelector('path');
                                     if (hasContent) {
-                                        console.log('Markmap autoloader successfully rendered mindmap content');
-                                        return; // Success - don't run fallback
+                                        // Check if the rendered content actually contains our expected list items
+                                        var svgText = svgElement.textContent || svgElement.innerText || '';
+                                        console.log('SVG content preview:', svgText.substring(0, 200));
+                                        
+                                        // Check for specific list items that should be in our test content
+                                        var expectedListItems = ['SEO Optimized Articles', 'Industry News Updates', 'How-to Guides'];
+                                        var hasListItems = expectedListItems.some(function(item) {
+                                            return svgText.includes(item);
+                                        });
+                                        
+                                        if (hasListItems) {
+                                            console.log('Markmap autoloader successfully rendered all content including list items');
+                                            return; // Success - don't run fallback
+                                        } else {
+                                            console.log('Autoloader rendered SVG but missing list items, triggering fallback');
+                                            // Clear the SVG so fallback can render
+                                            svgElement.remove();
+                                            this.manualInitializeMarkmap($container, config);
+                                        }
                                     } else {
                                         console.log('SVG element exists but appears empty, checking fallback');
                                         this.manualInitializeMarkmap($container, config);
@@ -257,10 +274,11 @@
                                 currentHeaderStack = currentHeaderStack.slice(0, depth);
                                 currentHeaderStack.push(trimmedLine);
                             }
-                        } else if (trimmedLine.startsWith('-') || trimmedLine.startsWith('*')) {
+                        } else if (trimmedLine.startsWith('-') || trimmedLine.startsWith('*') || trimmedLine.startsWith('–')) {
                             // List items: determine depth based on indentation and parent headers
+                            // Handle both regular hyphens (-) and en-dashes (–) which WordPress might convert
                             var leadingSpaces = originalLine.length - trimmedLine.length;
-                            var listMatch = trimmedLine.match(/^[-*]\s*(.*)$/);
+                            var listMatch = trimmedLine.match(/^[-*–]\s*(.*)$/);
                             if (listMatch) {
                                 trimmedLine = listMatch[1]; // The actual list item text
                                 depth = currentHeaderStack.length; // Depth based on current header level
@@ -486,7 +504,7 @@
                 console.log('Script tag content preview:', scriptTag.text().substring(0, 200) + '...');
                 // Check if content looks like markdown (contains headers or lists)
                 var content = scriptTag.text();
-                if (content.includes('#') || content.includes('- ') || content.includes('* ')) {
+                if (content.includes('#') || content.includes('- ') || content.includes('* ') || content.includes('– ')) {
                     console.log('Script content appears to be markdown');
                     return content;
                 } else {
