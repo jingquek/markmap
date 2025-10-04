@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Simple Markmap Test</title>
+    <script src="https://d3js.org/d3@7.9.0/dist/d3.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/markmap-autoloader@0.15.3/dist/index.min.js"></script>
+    <style>
+        body { margin: 20px; font-family: Arial, sans-serif; }
+        .markmap { width: 100%; height: 600px; border: 1px solid #ccc; }
+    </style>
+</head>
+<body>
+    <h1>Simple Markmap Test - No Blank Lines</h1>
+    
+    <div class="markmap">
+        <script type="text/template">
+# Digital Marketing
+## Content Marketing
+### Blog Posts
+- SEO Articles
+- News Updates  
+- How-to Guides
+### Social Media
+- Facebook Posts
+- Instagram Stories
+- LinkedIn Articles
+### Video Content
+- YouTube Tutorials
+- Live Streaming
+- Product Demos
+## SEO & Analytics
+### Keyword Research
+- Primary Keywords
+- Long-tail Keywords
+- Competitor Analysis
+### Technical SEO
+- Site Speed
+- Mobile Responsive
+- Schema Markup
+### Analytics Tracking
+- Google Analytics
+- Search Console
+- Conversion Tracking
+        </script>
+    </div>
+
+    <h2>Console Output:</h2>
+    <div id="console"></div>
+
+    <script>
+        // Capture console logs
+        var originalLog = console.log;
+        console.log = function() {
+            originalLog.apply(console, arguments);
+            var div = document.getElementById('console');
+            div.innerHTML += Array.from(arguments).join(' ') + '<br>';
+        };
+    </script>
+</body>
+</html>

@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Example Markmap Page - WordPress</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            line-height: 1.6;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        .markmap-container {
+            margin: 30px 0;
+            border: 2px solid #0073aa;
+            border-radius: 8px;
+            padding: 20px;
+            background: #f8f9fa;
+        }
+        .markmap-container h2 {
+            color: #0073aa;
+            margin-top: 0;
+        }
+        .markmap {
+            width: 100%;
+            height: 400px;
+            min-width: 300px;
+            min-height: 200px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            background: #fff;
+            overflow: hidden;
+        }
+        .markmap svg {
+            width: 100%;
+            height: 100%;
+            display: block;
+            min-width: 300px;
+            min-height: 200px;
+        }
+        .markmap svg * {
+            vector-effect: non-scaling-stroke;
+        }
+        .markmap-loading {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #f9f9f9;
+        }
+        .markmap-error {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #ffebee;
+            color: #c62828;
+        }
+        .markmap-error-message {
+            text-align: center;
+            padding: 20px;
+        }
+        .code-example {
+            background: #f4f4f4;
+            border-left: 4px solid #0073aa;
+            padding: 15px;
+            margin: 20px 0;
+            font-family: 'Courier New', monospace;
+            white-space: pre-wrap;
+        }
+        .instructions {
+            background: #e8f5e8;
+            border: 1px solid #4caf50;
+            padding: 15px;
+            margin: 20px 0;
+            border-radius: 4px;
+        }
+    </style>
+</head>
+<body>
+    <h1>Markmap WordPress Plugin - Example Page</h1>
+
+    <div class="instructions">
+        <h3>🚀 Testing Instructions</h3>
+        <p>To test this in WordPress:</p>
+        <ol>
+            <li>Create a new page or post in WordPress</li>
+            <li>Copy the markmap shortcode examples below</li>
+            <li>Paste them into the page content</li>
+            <li>Ensure the Markmap plugin is activated</li>
+            <li>Publish and view the page - the mindmaps should render!</li>
+        </ol>
+    </div>
+
+    <div class="markmap-container">
+        <h2>Example 1: Basic Project Structure</h2>
+        <p>This example shows a simple project structure mindmap:</p>
+
+        <div class="code-example">[markmap]
+# Project Structure
+## Frontend
+- React Components
+  - Header
+  - Footer
+  - Main Content
+- CSS Styling
+  - Global Styles
+  - Component Styles
+  - Responsive Design
+## Backend
+- API Endpoints
+  - User Management
+  - Data Processing
+  - Authentication
+- Database
+  - User Tables
+  - Content Storage
+  - Analytics
+## Deployment
+- Development Server
+- Production Build
+- Monitoring
+[/markmap]</div>
+
+        <div class="markmap" id="example1">
+            <script type="text/template">
+# Project Structure
+## Frontend
+- React Components
+  - Header
+  - Footer
+  - Main Content
+- CSS Styling
+  - Global Styles
+  - Component Styles
+  - Responsive Design
+## Backend
+- API Endpoints
+  - User Management
+  - Data Processing
+  - Authentication
+- Database
+  - User Tables
+  - Content Storage
+  - Analytics
+## Deployment
+- Development Server
+- Production Build
+- Monitoring
+            </script>
+        </div>
+    </div>
+
+    <div class="markmap-container">
+        <h2>Example 2: Software Development Lifecycle</h2>
+        <p>This example demonstrates a software development workflow:</p>
+
+        <div class="code-example">[markmap]
+# Software Development Lifecycle
+## Planning
+- Requirements Analysis
+  - User Stories
+  - Use Cases
+  - Technical Specifications
+- Project Planning
+  - Timeline
+  - Resources
+  - Risk Assessment
+## Development
+- Design
+  - Architecture
+  - UI/UX Design
+  - Database Design
+- Implementation
+  - Coding
+  - Unit Testing
+  - Integration
+## Testing
+- Quality Assurance
+  - Manual Testing
+  - Automated Testing
+  - Performance Testing
+- User Acceptance Testing
+  - Beta Testing
+  - Feedback Collection
+## Deployment
+- Production Release
+  - Deployment Pipeline
+  - Rollback Plan
+  - Monitoring Setup
+## Maintenance
+- Bug Fixes
+- Feature Updates
+- Performance Optimization
+[/markmap]</div>
+
+        <div class="markmap" id="example2">
+            <script type="text/template">
+# Software Development Lifecycle
+## Planning
+- Requirements Analysis
+  - User Stories
+  - Use Cases
+  - Technical Specifications
+- Project Planning
+  - Timeline
+  - Resources
+  - Risk Assessment
+## Development
+- Design
+  - Architecture
+  - UI/UX Design
+  - Database Design
+- Implementation
+  - Coding
+  - Unit Testing
+  - Integration
+## Testing
+- Quality Assurance
+  - Manual Testing
+  - Automated Testing
+  - Performance Testing
+- User Acceptance Testing
+  - Beta Testing
+  - Feedback Collection
+## Deployment
+- Production Release
+  - Deployment Pipeline
+  - Rollback Plan
+  - Monitoring Setup
+## Maintenance
+- Bug Fixes
+- Feature Updates
+- Performance Optimization
+            </script>
+        </div>
+    </div>
+
+    <div class="markmap-container">
+        <h2>Example 3: Company Organization</h2>
+        <p>This example shows a company organizational structure:</p>
+
+        <div class="code-example">[markmap]
+# Company Organization
+## Executive Team
+- CEO
+  - Strategy
+  - Vision
+  - Leadership
+- CTO
+  - Technology Direction
+  - Innovation
+  - Architecture
+- CFO
+  - Financial Planning
+  - Budgeting
+  - Risk Management
+## Engineering
+- Frontend Team
+  - React Developers
+  - UI/UX Designers
+  - QA Engineers
+- Backend Team
+  - Node.js Developers
+  - Database Administrators
+  - DevOps Engineers
+- Mobile Team
+  - iOS Developers
+  - Android Developers
+  - Mobile QA
+## Product
+- Product Managers
+  - Roadmap Planning
+  - Feature Definition
+  - User Research
+- Designers
+  - Visual Design
+  - User Experience
+  - Prototyping
+## Operations
+- HR
+  - Recruitment
+  - Employee Relations
+  - Training
+- Marketing
+  - Digital Marketing
+  - Content Creation
+  - Brand Management
+- Sales
+  - Business Development
+  - Account Management
+  - Customer Success
+[/markmap]</div>
+
+        <div class="markmap" id="example3">
+            <script type="text/template">
+# Company Organization
+## Executive Team
+- CEO
+  - Strategy
+  - Vision
+  - Leadership
+- CTO
+  - Technology Direction
+  - Innovation
+  - Architecture
+- CFO
+  - Financial Planning
+  - Budgeting
+  - Risk Management
+## Engineering
+- Frontend Team
+  - React Developers
+  - UI/UX Designers
+  - QA Engineers
+- Backend Team
+  - Node.js Developers
+  - Database Administrators
+  - DevOps Engineers
+- Mobile Team
+  - iOS Developers
+  - Android Developers
+  - Mobile QA
+## Product
+- Product Managers
+  - Roadmap Planning
+  - Feature Definition
+  - User Research
+- Designers
+  - Visual Design
+  - User Experience
+  - Prototyping
+## Operations
+- HR
+  - Recruitment
+  - Employee Relations
+  - Training
+- Marketing
+  - Digital Marketing
+  - Content Creation
+  - Brand Management
+- Sales
+  - Business Development
+  - Account Management
+  - Customer Success
+            </script>
+        </div>
+    </div>
+
+    <div class="markmap-container">
+        <h2>Example 4: Custom Styling</h2>
+        <p>This example shows how to use custom attributes:</p>
+
+        <div class="code-example">[markmap theme="dark" toolbar="true" zoom="true" width="100%" height="500px"]
+# Custom Styled Mindmap
+## Features
+- Dark theme
+- Interactive toolbar
+- Zoom controls
+- Responsive design
+## Content
+- Hierarchical structure
+- Multiple levels
+- Rich formatting
+## Benefits
+- Visual clarity
+- Easy navigation
+- Professional appearance
+[/markmap]</div>
+
+        <div class="markmap" id="example4" data-theme="dark" data-toolbar="true" data-zoom="true" style="width: 100%; height: 500px;">
+            <script type="text/template">
+# Custom Styled Mindmap
+## Features
+- Dark theme
+- Interactive toolbar
+- Zoom controls
+- Responsive design
+## Content
+- Hierarchical structure
+- Multiple levels
+- Rich formatting
+## Benefits
+- Visual clarity
+- Easy navigation
+- Professional appearance
+            </script>
+        </div>
+    </div>
+
+    <!-- Load dependencies -->
+    <script src="https://cdn.jsdelivr.net/npm/d3@7/dist/d3.min.js"></script>
+
+    <!-- Load markmap autoloader -->
+    <script src="https://cdn.jsdelivr.net/npm/markmap-autoloader@latest/dist/index.min.js"></script>
+
+    <!-- Load our fixed scripts -->
+    <script src="assets/js/markmap-frontend.js"></script>
+    <script src="assets/js/markmap-init.js"></script>
+
+    <script>
+        // Debug logging
+        console.log('Page loaded, checking markmap availability...');
+        console.log('D3 available:', typeof d3 !== 'undefined');
+        console.log('Markmap available:', typeof window.markmap !== 'undefined');
+        console.log('Markmap renderAllUnder available:', typeof window.markmap !== 'undefined' && typeof window.markmap.renderAllUnder === 'function');
+
+        // Manual initialization test
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('DOM ready, initializing markmaps...');
+
+            // Force initialization after a delay
+            setTimeout(function() {
+                if (typeof window.MarkmapInit !== 'undefined') {
+                    window.MarkmapInit.init();
+                }
+            }, 1000);
+        });
+    </script>
+</body>
+</html>

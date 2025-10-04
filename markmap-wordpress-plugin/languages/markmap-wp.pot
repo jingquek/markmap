@@ -1,0 +1,245 @@
+# Copyright (C) 2024 Markmap Team
+# This file is distributed under the same license as the Markmap for WordPress plugin.
+msgid ""
+msgstr ""
+"Project-Id-Version: Markmap for WordPress 1.0.0\n"
+"Report-Msgid-Bugs-To: https://github.com/markmap/markmap-wordpress-plugin\n"
+"POT-Creation-Date: 2024-01-XX 12:00+0000\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"PO-Revision-Date: 2024-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+
+#: markmap-plugin.php:15
+msgid "Markmap for WordPress"
+msgstr ""
+
+#: markmap-plugin.php:16
+msgid "Convert Markdown content to interactive mindmaps using the markmap library. Create beautiful, interactive mindmaps directly in your WordPress posts and pages."
+msgstr ""
+
+#: includes/class-markmap-admin.php:25
+msgid "Markmap Settings"
+msgstr ""
+
+#: includes/class-markmap-admin.php:26
+msgid "Markmap"
+msgstr ""
+
+#: includes/class-markmap-admin.php:45
+msgid "General Settings"
+msgstr ""
+
+#: includes/class-markmap-admin.php:55
+msgid "Default Width"
+msgstr ""
+
+#: includes/class-markmap-admin.php:65
+msgid "Default Height"
+msgstr ""
+
+#: includes/class-markmap-admin.php:75
+msgid "Default Theme"
+msgstr ""
+
+#: includes/class-markmap-admin.php:85
+msgid "Enable Toolbar by Default"
+msgstr ""
+
+#: includes/class-markmap-admin.php:95
+msgid "Enable Zoom by Default"
+msgstr ""
+
+#: includes/class-markmap-admin.php:105
+msgid "Use CDN for Assets"
+msgstr ""
+
+#: includes/class-markmap-admin.php:115
+msgid "Advanced Settings"
+msgstr ""
+
+#: includes/class-markmap-admin.php:125
+msgid "Custom CSS"
+msgstr ""
+
+#: includes/class-markmap-admin.php:135
+msgid "Settings"
+msgstr ""
+
+#: includes/class-markmap-admin.php:145
+msgid "Configure the default appearance and behavior of your mindmaps."
+msgstr ""
+
+#: includes/class-markmap-admin.php:150
+msgid "Advanced customization options for developers."
+msgstr ""
+
+#: includes/class-markmap-admin.php:160
+msgid "Default width for mindmaps (e.g., 100%, 800px)"
+msgstr ""
+
+#: includes/class-markmap-admin.php:170
+msgid "Default height for mindmaps (e.g., 400px, 50vh)"
+msgstr ""
+
+#: includes/class-markmap-admin.php:180
+msgid "Default theme for mindmaps"
+msgstr ""
+
+#: includes/class-markmap-admin.php:190
+msgid "Show toolbar with zoom and export options by default"
+msgstr ""
+
+#: includes/class-markmap-admin.php:200
+msgid "Allow users to zoom and pan the mindmap"
+msgstr ""
+
+#: includes/class-markmap-admin.php:210
+msgid "Use CDN for faster loading (recommended)"
+msgstr ""
+
+#: includes/class-markmap-admin.php:220
+msgid "Custom CSS to override default mindmap styles"
+msgstr ""
+
+#: includes/class-markmap-admin.php:230
+msgid "Default"
+msgstr ""
+
+#: includes/class-markmap-admin.php:231
+msgid "Dark"
+msgstr ""
+
+#: includes/class-markmap-admin.php:232
+msgid "Light"
+msgstr ""
+
+#: includes/class-markmap-admin.php:250
+msgid "Usage Examples"
+msgstr ""
+
+#: includes/class-markmap-admin.php:255
+msgid "Shortcode Examples"
+msgstr ""
+
+#: includes/class-markmap-admin.php:265
+msgid "File-based Mindmap"
+msgstr ""
+
+#: includes/class-markmap-admin.php:275
+msgid "Custom Settings"
+msgstr ""
+
+#: includes/class-markmap-shortcode.php:45
+msgid "Error: No content provided for mindmap"
+msgstr ""
+
+#: includes/class-markmap-shortcode.php:75
+msgid "Error: No file specified"
+msgstr ""
+
+#: includes/class-markmap-shortcode.php:85
+msgid "Error: File not found or access denied"
+msgstr ""
+
+#: includes/class-markmap-shortcode.php:95
+msgid "Error: Could not read file"
+msgstr ""
+
+#: assets/js/markmap-block-editor.js:25
+msgid "Mindmap"
+msgstr ""
+
+#: assets/js/markmap-block-editor.js:26
+msgid "Create interactive mindmaps from Markdown content."
+msgstr ""
+
+#: assets/js/markmap-block-editor.js:30
+msgid "mindmap"
+msgstr ""
+
+#: assets/js/markmap-block-editor.js:31
+msgid "mind map"
+msgstr ""
+
+#: assets/js/markmap-block-editor.js:32
+msgid "diagram"
+msgstr ""
+
+#: assets/js/markmap-block-editor.js:33
+msgid "visualization"
+msgstr ""
+
+#: assets/js/markmap-block-editor.js:120
+msgid "Mindmap Settings"
+msgstr ""
+
+#: assets/js/markmap-block-editor.js:125
+msgid "Width"
+msgstr ""
+
+#: assets/js/markmap-block-editor.js:130
+msgid "Set the width of the mindmap (e.g., 100%, 800px)"
+msgstr ""
+
+#: assets/js/markmap-block-editor.js:135
+msgid "Height"
+msgstr ""
+
+#: assets/js/markmap-block-editor.js:140
+msgid "Set the height of the mindmap (e.g., 400px, 50vh)"
+msgstr ""
+
+#: assets/js/markmap-block-editor.js:145
+msgid "Theme"
+msgstr ""
+
+#: assets/js/markmap-block-editor.js:150
+msgid "Show Toolbar"
+msgstr ""
+
+#: assets/js/markmap-block-editor.js:155
+msgid "Display toolbar with zoom and export options"
+msgstr ""
+
+#: assets/js/markmap-block-editor.js:160
+msgid "Enable Zoom"
+msgstr ""
+
+#: assets/js/markmap-block-editor.js:165
+msgid "Allow users to zoom and pan the mindmap"
+msgstr ""
+
+#: assets/js/markmap-block-editor.js:170
+msgid "CSS Class"
+msgstr ""
+
+#: assets/js/markmap-block-editor.js:175
+msgid "Additional CSS class for custom styling"
+msgstr ""
+
+#: assets/js/markmap-block-editor.js:185
+msgid "Mindmap Content (Markdown):"
+msgstr ""
+
+#: assets/js/markmap-block-editor.js:190
+msgid "Enter your Markdown content here...\n\n# Main Topic\n## Subtopic 1\n- Point 1\n- Point 2\n## Subtopic 2\n- Point A\n- Point B"
+msgstr ""
+
+#: assets/js/markmap-block-editor.js:195
+msgid "Use Markdown syntax to create your mindmap structure"
+msgstr ""
+
+#: assets/js/markmap-block-editor.js:205
+msgid "Edit Content"
+msgstr ""
+
+#: assets/js/markmap-block-editor.js:205
+msgid "Preview Mindmap"
+msgstr ""
+
+#: assets/js/markmap-block-editor.js:215
+msgid "Add some Markdown content to see your mindmap preview"
+msgstr ""

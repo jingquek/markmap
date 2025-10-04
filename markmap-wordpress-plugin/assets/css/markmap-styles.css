@@ -1,0 +1,284 @@
+/**
+ * Frontend styles for Markmap WordPress Plugin
+ */
+
+/* Markmap container */
+.markmap {
+    position: relative;
+    width: 100%;
+    height: 60vh; /* Responsive height based on viewport */
+    min-width: 400px;
+    min-height: 300px;
+    max-height: 80vh; /* Prevent excessive height */
+    border: 1px solid #e1e1e1;
+    border-radius: 4px;
+    background: #fff;
+    overflow: hidden;
+    display: block;
+}
+
+/* SVG specific styles to prevent D3 errors */
+.markmap svg {
+    width: 100% !important;
+    height: 100% !important;
+    display: block;
+    min-width: 400px;
+    min-height: 300px;
+    max-width: none !important;
+    max-height: none !important;
+}
+
+/* Fix for SVG length resolution issues */
+.markmap svg * {
+    vector-effect: non-scaling-stroke;
+}
+
+/* Fix for SVG length resolution issues */
+.markmap svg text {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    font-size: 14px;
+    fill: currentColor;
+}
+
+.markmap svg .markmap-node {
+    cursor: pointer;
+}
+
+.markmap svg .markmap-link {
+    fill: none;
+    stroke: #999;
+    stroke-width: 1.5px;
+}
+
+/* Loading state */
+.markmap-loading {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 200px;
+    background: #f9f9f9;
+}
+
+.markmap-loading::before {
+    content: '';
+    width: 20px;
+    height: 20px;
+    border: 2px solid #ddd;
+    border-top: 2px solid #0073aa;
+    border-radius: 50%;
+    animation: markmap-spin 1s linear infinite;
+}
+
+@keyframes markmap-spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}
+
+/* Error state */
+.markmap-error {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 200px;
+    background: #f9f9f9;
+    color: #d63638;
+}
+
+.markmap-error-message {
+    text-align: center;
+    padding: 20px;
+    background: #fff;
+    border: 1px solid #d63638;
+    border-radius: 4px;
+    max-width: 300px;
+}
+
+/* Theme variations */
+.markmap-theme-dark {
+    background: #1e1e1e;
+    color: #fff;
+}
+
+.markmap-theme-light {
+    background: #fff;
+    color: #333;
+}
+
+/* Responsive design */
+@media (max-width: 768px) {
+    .markmap {
+        height: 50vh; /* Smaller height on mobile */
+        min-height: 200px;
+    }
+    
+    .markmap svg {
+        max-width: 100%;
+        height: auto;
+    }
+}
+
+@media (max-width: 480px) {
+    .markmap {
+        height: 40vh; /* Even smaller on very small screens */
+        min-height: 150px;
+    }
+}
+
+/* Accessibility */
+.markmap:focus {
+    outline: 2px solid #0073aa;
+    outline-offset: 2px;
+}
+
+/* Print styles */
+@media print {
+    .markmap {
+        border: 1px solid #000;
+        page-break-inside: avoid;
+    }
+    
+    .markmap-toolbar {
+        display: none !important;
+    }
+}
+
+/* Custom styles for different themes */
+.markmap-theme-default .markmap-node {
+    fill: #333;
+}
+
+.markmap-theme-dark .markmap-node {
+    fill: #fff;
+}
+
+.markmap-theme-light .markmap-node {
+    fill: #333;
+}
+
+/* Toolbar positioning */
+.markmap-toolbar {
+    position: absolute;
+    right: 10px;
+    bottom: 10px;
+    z-index: 10;
+    background: rgba(255, 255, 255, 0.9);
+    border-radius: 4px;
+    padding: 5px;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.markmap-theme-dark .markmap-toolbar {
+    background: rgba(0, 0, 0, 0.8);
+    color: #fff;
+}
+
+/* Hover effects */
+.markmap-node:hover {
+    cursor: pointer;
+    opacity: 0.8;
+}
+
+/* Animation for smooth transitions */
+.markmap-node,
+.markmap-link {
+    transition: all 0.3s ease;
+}
+
+/* Custom CSS support */
+.markmap-custom {
+    /* This class can be used for custom styling */
+}
+
+/* Error handling */
+.markmap-error-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 200px;
+    padding: 20px;
+    text-align: center;
+}
+
+.markmap-error-icon {
+    font-size: 48px;
+    color: #d63638;
+    margin-bottom: 10px;
+}
+
+.markmap-error-title {
+    font-size: 18px;
+    font-weight: bold;
+    color: #d63638;
+    margin-bottom: 10px;
+}
+
+.markmap-error-description {
+    color: #666;
+    margin-bottom: 15px;
+}
+
+.markmap-error-actions {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    justify-content: center;
+}
+
+.markmap-error-actions .button {
+    padding: 8px 16px;
+    background: #0073aa;
+    color: #fff;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-block;
+}
+
+.markmap-error-actions .button:hover {
+    background: #005a87;
+}
+
+/* Loading animation improvements */
+.markmap-loading-text {
+    margin-top: 10px;
+    color: #666;
+    font-size: 14px;
+}
+
+/* Fullscreen support */
+.markmap-fullscreen {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    z-index: 9999;
+    background: #fff;
+}
+
+.markmap-fullscreen .markmap-toolbar {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+}
+
+/* Mobile optimizations */
+@media (max-width: 480px) {
+    .markmap {
+        min-height: 120px;
+        font-size: 12px;
+    }
+    
+    .markmap-toolbar {
+        right: 5px;
+        bottom: 5px;
+        padding: 3px;
+    }
+    
+    .markmap-toolbar button {
+        padding: 4px 8px;
+        font-size: 12px;
+    }
+}

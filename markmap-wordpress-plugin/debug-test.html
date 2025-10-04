@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Markmap Debug Test</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        .markmap {
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            margin: 20px 0;
+            min-height: 300px;
+        }
+        .debug-info {
+            background: #f0f0f0;
+            padding: 15px;
+            border-radius: 4px;
+            margin: 20px 0;
+            font-family: monospace;
+            font-size: 14px;
+        }
+        .error {
+            background: #fee;
+            border: 1px solid #fcc;
+            color: #c33;
+        }
+        .success {
+            background: #efe;
+            border: 1px solid #cfc;
+            color: #3c3;
+        }
+    </style>
+</head>
+<body>
+    <h1>Markmap Debug Test</h1>
+    
+    <div class="debug-info" id="debug-info">
+        <h3>Debug Information</h3>
+        <div id="status">Loading...</div>
+    </div>
+    
+    <h2>Test Mindmap 1</h2>
+    <div class="markmap" id="markmap-1" data-theme="default" data-toolbar="true" data-zoom="true">
+# Main Topic
+## Subtopic 1
+- Point 1
+- Point 2
+- Point 3
+## Subtopic 2
+- Point A
+- Point B
+## Subtopic 3
+- Point X
+- Point Y
+- Point Z
+    </div>
+    
+    <h2>Test Mindmap 2</h2>
+    <div class="markmap" id="markmap-2" data-theme="dark" data-toolbar="false" data-zoom="true">
+# Another Topic
+## Features
+- Interactive
+- Responsive
+- Beautiful
+## Benefits
+- Easy to use
+- Fast loading
+- Customizable
+    </div>
+    
+    <h2>Test Mindmap 3</h2>
+    <div class="markmap" id="markmap-3" data-theme="light" data-toolbar="true" data-zoom="false">
+# Simple Map
+## Basic
+- Item 1
+- Item 2
+## Advanced
+- Feature A
+- Feature B
+    </div>
+
+    <!-- Load D3.js -->
+    <script src="https://cdn.jsdelivr.net/npm/d3@7/dist/d3.min.js"></script>
+    
+    <!-- Load Markmap Autoloader -->
+    <script src="https://cdn.jsdelivr.net/npm/markmap-autoloader@latest/dist/index.min.js"></script>
+    
+    <!-- Debug Script -->
+    <script>
+        function updateDebugInfo() {
+            const debugDiv = document.getElementById('debug-info');
+            const statusDiv = document.getElementById('status');
+            
+            let status = '';
+            let className = 'debug-info';
+            
+            // Check D3.js
+            if (typeof window.d3 !== 'undefined') {
+                status += '✅ D3.js loaded (v' + window.d3.version + ')\n';
+            } else {
+                status += '❌ D3.js not loaded\n';
+                className = 'error';
+            }
+            
+            // Check Markmap
+            if (typeof window.markmap !== 'undefined') {
+                status += '✅ Markmap library loaded\n';
+                
+                if (typeof window.markmap.renderAllUnder === 'function') {
+                    status += '✅ Markmap autoloader available\n';
+                } else {
+                    status += '❌ Markmap autoloader not available\n';
+                    className = 'error';
+                }
+            } else {
+                status += '❌ Markmap library not loaded\n';
+                className = 'error';
+            }
+            
+            // Check containers
+            const containers = document.querySelectorAll('.markmap');
+            status += '📊 Found ' + containers.length + ' mindmap containers\n';
+            
+            statusDiv.textContent = status;
+            debugDiv.className = className;
+        }
+        
+        // Initialize markmaps
+        function initMarkmaps() {
+            console.log('Initializing markmaps...');
+            
+            if (typeof window.markmap === 'undefined' || typeof window.markmap.renderAllUnder !== 'function') {
+                console.error('Markmap library not available');
+                updateDebugInfo();
+                return;
+            }
+            
+            try {
+                // Initialize all markmaps
+                window.markmap.renderAllUnder(document);
+                console.log('Markmaps initialized successfully');
+                updateDebugInfo();
+                
+                // Add success class
+                document.getElementById('debug-info').className = 'success';
+                
+            } catch (error) {
+                console.error('Error initializing markmaps:', error);
+                updateDebugInfo();
+            }
+        }
+        
+        // Update debug info periodically
+        function checkStatus() {
+            updateDebugInfo();
+            
+            if (typeof window.d3 !== 'undefined' && typeof window.markmap !== 'undefined') {
+                initMarkmaps();
+            } else {
+                setTimeout(checkStatus, 500);
+            }
+        }
+        
+        // Start checking
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('DOM loaded, starting debug check...');
+            checkStatus();
+        });
+        
+        // Also check on window load
+        window.addEventListener('load', function() {
+            console.log('Window loaded, checking status...');
+            checkStatus();
+        });
+    </script>
+</body>
+</html>

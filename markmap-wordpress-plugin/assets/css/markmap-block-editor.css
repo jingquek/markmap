@@ -1,0 +1,223 @@
+/**
+ * Gutenberg block editor styles for Markmap plugin
+ */
+
+/* Block editor container */
+.markmap-block-editor {
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    padding: 20px;
+    background: #fff;
+}
+
+/* Content editor */
+.markmap-block-content {
+    margin-bottom: 20px;
+}
+
+.markmap-block-label {
+    display: block;
+    font-weight: 600;
+    margin-bottom: 8px;
+    color: #1e1e1e;
+}
+
+.markmap-block-content .components-textarea-control__input {
+    font-family: 'Courier New', monospace;
+    font-size: 13px;
+    line-height: 1.4;
+    min-height: 200px;
+    resize: vertical;
+}
+
+/* Actions */
+.markmap-block-actions {
+    margin: 15px 0;
+    display: flex;
+    gap: 10px;
+    align-items: center;
+}
+
+/* Preview */
+.markmap-block-preview {
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    background: #f9f9f9;
+    position: relative;
+    overflow: hidden;
+}
+
+.markmap-block-preview-empty {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #f9f9f9;
+    border: 1px dashed #ccc;
+    border-radius: 4px;
+    color: #666;
+    font-style: italic;
+    text-align: center;
+    padding: 20px;
+}
+
+/* Preview loading state */
+.markmap-block-preview::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 20px;
+    height: 20px;
+    margin: -10px 0 0 -10px;
+    border: 2px solid #ddd;
+    border-top: 2px solid #0073aa;
+    border-radius: 50%;
+    animation: markmap-spin 1s linear infinite;
+    z-index: 1;
+}
+
+.markmap-block-preview.loaded::before {
+    display: none;
+}
+
+@keyframes markmap-spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}
+
+/* Block toolbar */
+.markmap-block-toolbar {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    background: rgba(255, 255, 255, 0.9);
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    padding: 5px;
+    display: flex;
+    gap: 5px;
+    z-index: 10;
+}
+
+.markmap-block-toolbar button {
+    padding: 4px 8px;
+    border: none;
+    background: transparent;
+    cursor: pointer;
+    border-radius: 2px;
+    font-size: 12px;
+}
+
+.markmap-block-toolbar button:hover {
+    background: #f0f0f0;
+}
+
+/* Responsive design */
+@media (max-width: 768px) {
+    .markmap-block-editor {
+        padding: 15px;
+    }
+    
+    .markmap-block-content .components-textarea-control__input {
+        min-height: 150px;
+    }
+    
+    .markmap-block-actions {
+        flex-direction: column;
+        align-items: stretch;
+    }
+    
+    .markmap-block-actions .components-button {
+        width: 100%;
+        justify-content: center;
+    }
+}
+
+/* Dark mode support */
+@media (prefers-color-scheme: dark) {
+    .markmap-block-editor {
+        background: #1e1e1e;
+        border-color: #444;
+        color: #fff;
+    }
+    
+    .markmap-block-label {
+        color: #fff;
+    }
+    
+    .markmap-block-preview {
+        background: #2d2d2d;
+        border-color: #444;
+    }
+    
+    .markmap-block-preview-empty {
+        background: #2d2d2d;
+        border-color: #444;
+        color: #ccc;
+    }
+    
+    .markmap-block-toolbar {
+        background: rgba(0, 0, 0, 0.8);
+        border-color: #444;
+        color: #fff;
+    }
+    
+    .markmap-block-toolbar button:hover {
+        background: #333;
+    }
+}
+
+/* Block alignment */
+.markmap-block[data-align="wide"] {
+    max-width: 100%;
+}
+
+.markmap-block[data-align="full"] {
+    max-width: 100%;
+    width: 100%;
+}
+
+/* Focus states */
+.markmap-block-editor:focus-within {
+    border-color: #0073aa;
+    box-shadow: 0 0 0 1px #0073aa;
+}
+
+/* Error states */
+.markmap-block-error {
+    border-color: #d63638;
+    background: #fef7f7;
+}
+
+.markmap-block-error .markmap-block-label {
+    color: #d63638;
+}
+
+/* Success states */
+.markmap-block-success {
+    border-color: #00a32a;
+    background: #f0f8f0;
+}
+
+/* Loading states */
+.markmap-block-loading {
+    opacity: 0.6;
+    pointer-events: none;
+}
+
+/* Accessibility */
+.markmap-block-editor:focus {
+    outline: 2px solid #0073aa;
+    outline-offset: 2px;
+}
+
+/* Print styles */
+@media print {
+    .markmap-block-toolbar {
+        display: none !important;
+    }
+    
+    .markmap-block-actions {
+        display: none !important;
+    }
+}

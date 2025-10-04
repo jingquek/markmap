@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Markmap Test - Digital Marketing Strategy</title>
+    <script src="https://d3js.org/d3@7.9.0/dist/d3.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/markmap-autoloader@0.15.3/dist/index.min.js"></script>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+        .header h1 {
+            margin: 0;
+            font-size: 2.5em;
+            font-weight: 300;
+        }
+        .header p {
+            margin: 10px 0 0 0;
+            opacity: 0.9;
+            font-size: 1.1em;
+        }
+        .content {
+            padding: 30px;
+        }
+        .markmap {
+            position: relative;
+            width: 100%;
+            height: 60vh;
+            min-width: 400px;
+            min-height: 300px;
+            max-height: 80vh;
+            border: 1px solid #e1e1e1;
+            border-radius: 4px;
+            background: #fff;
+            overflow: hidden;
+            display: block;
+        }
+        .markmap svg {
+            width: 100% !important;
+            height: 100% !important;
+            display: block;
+            min-width: 400px;
+            min-height: 300px;
+            max-width: none !important;
+            max-height: none !important;
+        }
+        .markmap svg * {
+            vector-effect: non-scaling-stroke;
+        }
+        .markmap-loading {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 200px;
+            background: #f9f9f9;
+        }
+        .markmap-loading::before {
+            content: '';
+            width: 20px;
+            height: 20px;
+            border: 2px solid #ddd;
+            border-top: 2px solid #0073aa;
+            border-radius: 50%;
+            animation: markmap-spin 1s linear infinite;
+        }
+        @keyframes markmap-spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        .markmap-error {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 200px;
+            background: #f9f9f9;
+            color: #d63638;
+        }
+        .markmap-error-message {
+            text-align: center;
+            padding: 20px;
+            background: #fff;
+            border: 1px solid #d63638;
+            border-radius: 4px;
+            max-width: 300px;
+        }
+        .info {
+            background: #e3f2fd;
+            border-left: 4px solid #2196f3;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 4px;
+        }
+        .info h3 {
+            margin: 0 0 10px 0;
+            color: #1976d2;
+        }
+        .info p {
+            margin: 0;
+            color: #424242;
+        }
+        .test-controls {
+            margin: 20px 0;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 4px;
+        }
+        .test-controls h3 {
+            margin: 0 0 15px 0;
+            color: #333;
+        }
+        .test-controls button {
+            background: #0073aa;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+            margin-right: 10px;
+            margin-bottom: 10px;
+        }
+        .test-controls button:hover {
+            background: #005a87;
+        }
+        .test-controls button:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+        @media (max-width: 768px) {
+            .markmap {
+                height: 50vh;
+                min-height: 200px;
+            }
+            .header h1 {
+                font-size: 2em;
+            }
+            .content {
+                padding: 20px;
+            }
+        }
+        @media (max-width: 480px) {
+            .markmap {
+                height: 40vh;
+                min-height: 150px;
+            }
+            .header h1 {
+                font-size: 1.5em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Digital Marketing Strategy</h1>
+            <p>Comprehensive mindmap showing all levels of marketing hierarchy</p>
+        </div>
+        
+        <div class="content">
+            <div class="info">
+                <h3>🧠 Test Mindmap Features</h3>
+                <p>This mindmap tests the complete hierarchy parsing with 6 main categories, multiple sub-levels, and detailed implementation points. It should show all levels from main topics down to specific tools and techniques.</p>
+            </div>
+            
+            <div class="test-controls">
+                <h3>🔧 Test Controls</h3>
+                <button onclick="refreshMindmap()">🔄 Refresh Mindmap</button>
+                <button onclick="resizeWindow()">📏 Simulate Resize</button>
+                <button onclick="toggleTheme()">🎨 Toggle Theme</button>
+                <button onclick="showDebugInfo()">🐛 Show Debug Info</button>
+            </div>
+            
+            <div class="markmap" id="digital-marketing-mindmap">
+                <script type="text/template">
+# Digital Marketing Strategy
+## Content Marketing
+### Blog Posts
+- SEO Optimized Articles
+- Industry News Updates
+- How-to Guides
+### Social Media Content
+- Facebook Posts
+- Instagram Stories
+- LinkedIn Articles
+### Video Content
+- YouTube Tutorials
+- Live Streaming
+- Product Demos
+## SEO & Analytics
+### Keyword Research
+- Primary Keywords
+- Long-tail Keywords
+- Competitor Analysis
+### Technical SEO
+- Site Speed Optimization
+- Mobile Responsiveness
+- Schema Markup
+### Analytics Tracking
+- Google Analytics
+- Search Console
+- Conversion Tracking
+## Paid Advertising
+### Google Ads
+- Search Campaigns
+- Display Network
+- Shopping Ads
+### Social Media Ads
+- Facebook Ads
+- Instagram Ads
+- LinkedIn Ads
+### Retargeting Campaigns
+- Website Visitors
+- Email Subscribers
+- Cart Abandoners
+## Email Marketing
+### List Building
+- Lead Magnets
+- Newsletter Signups
+- Webinar Registrations
+### Campaign Types
+- Welcome Series
+- Product Updates
+- Promotional Emails
+### Automation
+- Drip Campaigns
+- Behavioral Triggers
+- A/B Testing
+## Conversion Optimization
+### Landing Pages
+- Headline Testing
+- CTA Optimization
+- Form Design
+### User Experience
+- Navigation Flow
+- Page Load Speed
+- Mobile Experience
+### Testing & Analysis
+- A/B Testing
+- Heatmap Analysis
+- User Feedback
+## Tools & Technology
+### Marketing Automation
+- HubSpot
+- Mailchimp
+- Pardot
+### Analytics Tools
+- Google Analytics
+- Adobe Analytics
+- Mixpanel
+### Design Tools
+- Canva
+- Adobe Creative Suite
+- Figma
+                </script>
+            </div>
+            
+            <div class="info">
+                <h3>✅ Expected Results</h3>
+                <p><strong>Main Topics (6):</strong> Content Marketing, SEO & Analytics, Paid Advertising, Email Marketing, Conversion Optimization, Tools & Technology</p>
+                <p><strong>Sub-topics (18):</strong> Blog Posts, Social Media Content, Video Content, Keyword Research, Technical SEO, etc.</p>
+                <p><strong>Detailed Points (36+):</strong> SEO Optimized Articles, Facebook Posts, YouTube Tutorials, Primary Keywords, etc.</p>
+                <p><strong>Tools (9):</strong> HubSpot, Mailchimp, Google Analytics, Canva, etc.</p>
+                <p><em>Note: Using ### headers for sub-topics to ensure proper Markmap parsing</em></p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Test control functions
+        function refreshMindmap() {
+            console.log('🔄 Refreshing mindmap...');
+            var container = document.getElementById('digital-marketing-mindmap');
+            container.removeAttribute('data-markmap-initialized');
+            container.innerHTML = '<script type="text/template">' + container.querySelector('script').textContent + '</script>';
+            
+            // Reinitialize
+            if (window.MarkmapInit) {
+                window.MarkmapInit.refresh();
+            }
+        }
+        
+        function resizeWindow() {
+            console.log('📏 Simulating window resize...');
+            // Trigger resize event
+            window.dispatchEvent(new Event('resize'));
+        }
+        
+        function toggleTheme() {
+            console.log('🎨 Toggling theme...');
+            var container = document.getElementById('digital-marketing-mindmap');
+            var currentTheme = container.dataset.theme || 'default';
+            var newTheme = currentTheme === 'default' ? 'dark' : 'default';
+            container.dataset.theme = newTheme;
+            container.style.background = newTheme === 'dark' ? '#1e1e1e' : '#fff';
+            container.style.color = newTheme === 'dark' ? '#fff' : '#333';
+        }
+        
+        function showDebugInfo() {
+            console.log('🐛 Debug Information:');
+            console.log('Container dimensions:', document.getElementById('digital-marketing-mindmap').getBoundingClientRect());
+            console.log('Viewport dimensions:', window.innerWidth + 'x' + window.innerHeight);
+            console.log('Markmap library available:', typeof window.markmap !== 'undefined');
+            console.log('D3 library available:', typeof window.d3 !== 'undefined');
+            console.log('Autoloader available:', typeof window.markmap?.autoLoader !== 'undefined');
+        }
+        
+        // Initialize when page loads
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('📄 Page loaded, initializing mindmap...');
+            showDebugInfo();
+        });
+    </script>
+</body>
+</html>
