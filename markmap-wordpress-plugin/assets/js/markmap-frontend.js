@@ -146,6 +146,23 @@
                             if (typeof window.markmap !== 'undefined' && typeof window.markmap.renderAllUnder === 'function') {
                                 console.log('Markmap: Calling renderAllUnder for container ' + id);
                                 window.markmap.renderAllUnder($container[0]);
+                                
+                                // Check if autoloader actually rendered mindmap content
+                                var svgElement = $container.find('svg')[0];
+                                if (svgElement && svgElement.children.length > 0) {
+                                    // Check if SVG contains actual mindmap elements (not just empty SVG)
+                                    var hasContent = svgElement.querySelector('g') || svgElement.querySelector('text') || svgElement.querySelector('circle') || svgElement.querySelector('path');
+                                    if (hasContent) {
+                                        console.log('Markmap autoloader successfully rendered mindmap content');
+                                        return; // Success - don't run fallback
+                                    } else {
+                                        console.log('SVG element exists but appears empty, checking fallback');
+                                        this.manualInitializeMarkmap($container, config);
+                                    }
+                                } else {
+                                    console.log('No SVG element found after autoloader, will try fallback');
+                                    this.manualInitializeMarkmap($container, config);
+                                }
                             } else {
                                 console.warn('Autoloader not available, falling back to manual rendering');
                                 this.manualInitializeMarkmap($container, config);

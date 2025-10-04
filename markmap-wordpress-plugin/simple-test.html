@@ -14,47 +14,18 @@
     
     <div class="markmap">
         <script type="text/template">
-# Digital Marketing
+# Digital Marketing Strategy
 ## Content Marketing
 ### Blog Posts
-- SEO Articles
-- News Updates  
+- SEO Optimized Articles
+- Industry News Updates
 - How-to Guides
-### Social Media
-- Facebook Posts
-- Instagram Stories
-- LinkedIn Articles
-### Video Content
-- YouTube Tutorials
-- Live Streaming
-- Product Demos
 ## SEO & Analytics
-### Keyword Research
-- Primary Keywords
-- Long-tail Keywords
-- Competitor Analysis
-### Technical SEO
-- Site Speed
-- Mobile Responsive
-- Schema Markup
-### Analytics Tracking
-- Google Analytics
-- Search Console
-- Conversion Tracking
         </script>
     </div>
 
-    <h2>Console Output:</h2>
-    <div id="console"></div>
-
     <script>
-        // Capture console logs
-        var originalLog = console.log;
-        console.log = function() {
-            originalLog.apply(console, arguments);
-            var div = document.getElementById('console');
-            div.innerHTML += Array.from(arguments).join(' ') + '<br>';
-        };
+        // Console logs are available in browser dev tools (F12)
     </script>
 </body>
 </html>

@@ -150,6 +150,21 @@
                             try {
                                 window.markmap.renderAllUnder(container);
                                 console.log('renderAllUnder completed successfully');
+                                
+                                // Check if autoloader actually rendered mindmap content
+                                var svgElement = container.querySelector('svg');
+                                if (svgElement && svgElement.children.length > 0) {
+                                    // Check if SVG contains actual mindmap elements (not just empty SVG)
+                                    var hasContent = svgElement.querySelector('g') || svgElement.querySelector('text') || svgElement.querySelector('circle') || svgElement.querySelector('path');
+                                    if (hasContent) {
+                                        console.log('Markmap autoloader successfully rendered mindmap content');
+                                        return; // Success - don't run fallback
+                                    } else {
+                                        console.log('SVG element exists but appears empty, checking fallback');
+                                    }
+                                } else {
+                                    console.log('No SVG element found after autoloader, will try fallback');
+                                }
                             } catch (renderError) {
                                 console.warn('renderAllUnder failed:', renderError);
 
@@ -526,7 +541,17 @@
         var walker = document.createTreeWalker(
             container,
             NodeFilter.SHOW_TEXT,
-            null,
+            function(node) {
+                // Skip text nodes that are inside script tags or SVG elements
+                var parent = node.parentNode;
+                while (parent && parent !== container) {
+                    if (parent.tagName === 'SCRIPT' || parent.tagName === 'SVG') {
+                        return NodeFilter.FILTER_REJECT;
+                    }
+                    parent = parent.parentNode;
+                }
+                return NodeFilter.FILTER_ACCEPT;
+            },
             false
         );
 
