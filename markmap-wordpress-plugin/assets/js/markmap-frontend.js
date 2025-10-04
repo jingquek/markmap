@@ -90,82 +90,117 @@
         },
         
         // Initialize a single markmap
-        initializeMarkmap: function($container, config) {
+        initializeMarkmap: function($container) {
             var self = this;
-            var id = $container.attr('id') || 'markmap-' + new Date().getTime();
-            $container.attr('id', id);
-
-            var dimensions = self.ensureContainerDimensions($container);
-            if (!dimensions) {
-                console.error('Could not determine container dimensions for', id);
-                self.showError($container, 'Container has invalid dimensions.');
-                return;
-            }
-
+            var id = $container.attr('id');
+            
             try {
-                // Using autoloader where available
-                if (typeof window.markmap !== 'undefined' && typeof window.markmap.renderAllUnder === 'function') {
-                    console.log('Markmap: Using autoloader for container');
+                // Get configuration from data attributes
+                var config = {
+                    theme: $container.data('theme') || this.config.defaultOptions.theme,
+                    toolbar: $container.data('toolbar') !== false,
+                    zoom: $container.data('zoom') !== false
+                };
+                
+                // Mark as initialized
+                $container.data('markmap-initialized', true);
+                
+                // Add loading class
+                $container.addClass('markmap-loading');
+                
+                // Ensure container has proper dimensions
+                var dimensions = this.ensureContainerDimensions($container);
 
-                    $container.contents().filter(function() {
-                        return this.nodeType === 3 && this.textContent.trim().length > 0;
-                    }).remove();
-
-                    window.markmap.renderAllUnder($container[0]);
-                } else {
-                    console.warn('Autoloader not available, falling back to manual rendering');
-                    self.handleFallback($container, config);
+                if (!dimensions) {
+                    throw new Error('Failed to set valid container dimensions');
                 }
-            } catch (error) {
-                console.warn('Autoloader failed for container, trying fallback:', error);
-                self.handleFallback($container, config);
-            }
-        },
 
-        // Manual fallback entry point with retries
-        handleFallback: function($container, config, retries) {
-            if (typeof retries === 'undefined') retries = 5;
-            var self = this;
-            var markdownContent = self.extractMarkdownContent($container);
+                console.log('Markmap: Initializing container ' + id + ' with dimensions:', dimensions.width + 'x' + dimensions.height);
 
-            if (markdownContent) {
-                console.log('Found markdown content, proceeding with manual initialization');
-                self.manualInitializeMarkmap($container, config, markdownContent);
-            } else if (retries > 0) {
-                console.log('No markdown content found, retrying in 200ms...', retries, 'retries left');
+                // Check if markmap library is available
+                if (typeof window.markmap === 'undefined') {
+                    throw new Error('Markmap library not loaded');
+                }
+
+                // Check if autoloader is available
+                if (typeof window.markmap === 'undefined' || typeof window.markmap.autoLoader === 'undefined') {
+                    throw new Error('Markmap autoloader not available');
+                }
+
+                // Initialize markmap using autoloader with proper timing
+                var self = this;
+                requestAnimationFrame(function() {
+                    // Wait one more frame and add additional delay to ensure forced dimensions are applied
+                    setTimeout(function() {
+                        try {
+                            // Re-validate dimensions
+                            var finalDimensions = self.ensureContainerDimensions($container);
+
+                            if (!finalDimensions) {
+                                throw new Error('Container dimensions validation failed after layout');
+                            }
+
+                            // Initialize this specific container using autoloader with proper dimensions
+                            console.log('Markmap: Using autoloader for container ' + id);
+                            // Use autoloader but ensure container has proper dimensions first
+                            if (typeof window.markmap !== 'undefined' && typeof window.markmap.renderAllUnder === 'function') {
+                                console.log('Markmap: Calling renderAllUnder for container ' + id);
+                                window.markmap.renderAllUnder($container[0]);
+                            } else {
+                                console.warn('Autoloader not available, falling back to manual rendering');
+                                this.manualInitializeMarkmap($container, config);
+                            }
+                        } catch (autoloaderError) {
+                            console.warn('Autoloader failed for container, trying fallback:', autoloaderError);
+                            // Fallback: try manual initialization if autoloader fails
+                            self.manualInitializeMarkmap($container, config);
+                        }
+                    }, 100);
+                });
+                
+                // Wait a bit for initialization to complete
                 setTimeout(function() {
-                    self.handleFallback($container, config, retries - 1);
-                }, 200);
-            } else {
-                self.showError($container, 'No markdown content found for fallback rendering.');
+                    $container.removeClass('markmap-loading');
+                    
+                    // Add to our tracking array
+                    self.config.markmaps.push({
+                        id: id,
+                        element: $container[0],
+                        config: config
+                    });
+                    
+                    // Trigger custom event
+                    $container.trigger('markmap:initialized', [config]);
+                }, 100);
+                
+            } catch (error) {
+                console.error('Error initializing markmap:', error);
+                this.showError($container, 'Error loading mindmap: ' + error.message);
             }
         },
+        
 
-        manualInitializeMarkmap: function($container, config, markdownContent) {
+        // Manual initialization fallback
+        manualInitializeMarkmap: function($container, config) {
             console.log('Markmap: Attempting manual initialization');
 
             try {
+                // Find markdown content
+                var markdownContent = this.extractMarkdownContent($container);
                 if (!markdownContent) {
-                    throw new Error('No markdown content provided to manual initialization');
+                    throw new Error('No markdown content found');
                 }
 
-                var normalizedContent = markdownContent
-                    .replace(/[\u2013\u2014\u2212]/g, '-')
-                    .replace(/[\u2022\u2023\u2043\u2219]/g, '- ')
-                    .replace(/[\u2018\u2019\u201A\u2032]/g, "'")
-                    .replace(/[\u201C\u201D\u201E\u2033]/g, '"');
+                console.log('Markmap: Found markdown content for manual rendering, length:', markdownContent.length);
 
+                // Ensure container has proper dimensions first
                 var dimensions = this.ensureContainerDimensions($container);
                 if (!dimensions) {
                     throw new Error('Failed to set valid container dimensions');
                 }
 
+                // Create SVG with proper dimensions
                 var container = $container[0];
-                $(container).contents().filter(function() {
-                    return this.nodeType === 3 && this.textContent.trim().length > 0;
-                }).remove();
-                d3.select(container).selectAll('svg').remove();
-
                 var svg = d3.select(container).append('svg')
                     .attr('width', dimensions.width)
                     .attr('height', dimensions.height)
@@ -176,50 +211,70 @@
                     .style('max-width', 'none')
                     .style('max-height', 'none');
 
-                var processedContent = normalizedContent
-                    .replace(/(#+)/g, '\n$1')
-                    .replace(/(\s*-|\s*\*)/g, '\n$1')
-                    .trim();
+                // Parse markdown content into hierarchical structure
+                console.log('Raw markdown content:', markdownContent);
+                console.log('Content length:', markdownContent.length);
 
-                var lines = processedContent.split('\n');
+                var lines = markdownContent.split('\n');
+                console.log('Split into', lines.length, 'lines');
+                console.log('First few lines:', lines.slice(0, 5));
+
                 var nodes = [];
                 var currentHeaderStack = [];
 
+                // Parse markdown into hierarchical nodes
                 lines.forEach(function(line, index) {
-                    if (!line.trim()) {
-                        return;
-                    }
-
                     var originalLine = line;
                     var trimmedLine = line.trim();
-                    var depth = 0;
 
-                    if (trimmedLine.startsWith('#')) {
-                        var headerMatch = trimmedLine.match(/^(#+)\s*(.*)$/);
-                        if (headerMatch) {
-                            depth = headerMatch[1].length - 1;
-                            trimmedLine = headerMatch[2];
-                            currentHeaderStack = currentHeaderStack.slice(0, depth);
-                            currentHeaderStack.push(trimmedLine);
-                        }
-                    } else if (trimmedLine.startsWith('-') || trimmedLine.startsWith('*')) {
-                        var listMatch = trimmedLine.match(/^[-*]\s*(.*)$/);
-                        if (listMatch) {
-                            trimmedLine = listMatch[1];
-                            depth = currentHeaderStack.length;
-                        }
-                    }
+                    if (trimmedLine) {
+                        var depth = 0;
 
-                    if (trimmedLine.length > 0) {
-                        nodes.push({
-                            text: trimmedLine,
-                            depth: depth,
-                            originalLine: originalLine,
-                            index: index
-                        });
+                        // Calculate depth based on markdown syntax
+                        if (trimmedLine.startsWith('#')) {
+                            // Headers: # = depth 0, ## = depth 1, ### = depth 2, etc.
+                            var headerMatch = trimmedLine.match(/^(#+)\s*(.*)$/);
+                            if (headerMatch) {
+                                depth = headerMatch[1].length - 1; // Number of # minus 1
+                                trimmedLine = headerMatch[2]; // The actual header text
+                                currentHeaderStack = currentHeaderStack.slice(0, depth);
+                                currentHeaderStack.push(trimmedLine);
+                            }
+                        } else if (trimmedLine.startsWith('-') || trimmedLine.startsWith('*')) {
+                            // List items: determine depth based on indentation and parent headers
+                            var leadingSpaces = originalLine.length - trimmedLine.length;
+                            var listMatch = trimmedLine.match(/^[-*]\s*(.*)$/);
+                            if (listMatch) {
+                                trimmedLine = listMatch[1]; // The actual list item text
+                                depth = currentHeaderStack.length; // Depth based on current header level
+                            }
+                        }
+
+                        if (trimmedLine && trimmedLine.length > 0) {
+                            nodes.push({
+                                text: trimmedLine,
+                                depth: depth,
+                                originalLine: originalLine,
+                                index: index
+                            });
+                        }
                     }
                 });
 
+                console.log('Parsed markdown nodes:', nodes.length);
+                console.log('Node structure:');
+                nodes.forEach(function(node, i) {
+                    console.log('  Node', i, '- Depth:', node.depth, 'Text:', '"' + node.text + '"');
+                });
+
+                // Create mindmap layout
+                var centerX = dimensions.width / 2;
+                var centerY = dimensions.height / 2;
+                var nodeRadius = 8;
+                var levelSpacing = 100;
+                var nodeSpacing = 60;
+
+                // Group nodes by depth
                 var nodesByDepth = {};
                 nodes.forEach(function(node) {
                     if (!nodesByDepth[node.depth]) {
@@ -228,21 +283,22 @@
                     nodesByDepth[node.depth].push(node);
                 });
 
+                console.log('Nodes by depth:', Object.keys(nodesByDepth).map(d => d + ':' + nodesByDepth[d].length));
+
+                // Calculate positions for each node
                 var nodePositions = {};
-                var centerX = dimensions.width / 2;
-                var centerY = dimensions.height / 2;
-                var levelSpacing = 100;
 
-                Object.keys(nodesByDepth).sort(function(a, b) {
-                    return parseInt(a, 10) - parseInt(b, 10);
-                }).forEach(function(depth) {
+                // Position nodes level by level
+                Object.keys(nodesByDepth).sort(function(a, b) { return parseInt(a) - parseInt(b); }).forEach(function(depth) {
                     var levelNodes = nodesByDepth[depth];
-                    var levelDepth = parseInt(depth, 10);
+                    var levelDepth = parseInt(depth);
 
-                    levelNodes.forEach(function(node, nodeArrayIndex) {
+                    levelNodes.forEach(function(node, nodeIndex) {
                         if (levelDepth === 0) {
+                            // Root node in center
                             nodePositions[node.index] = { x: centerX, y: centerY };
                         } else {
+                            // Find parent nodes (nodes with depth - 1)
                             var parentNodes = [];
                             for (var i = 0; i < nodes.length && i < node.index; i++) {
                                 if (nodes[i].depth === levelDepth - 1) {
@@ -251,12 +307,15 @@
                             }
 
                             if (parentNodes.length > 0) {
-                                var parentNode = parentNodes[parentNodes.length - 1];
+                                // Distribute child nodes around their parent(s)
+                                var parentNode = parentNodes[parentNodes.length - 1]; // Use the most recent parent
                                 var parentPos = nodePositions[parentNode.index];
 
                                 if (parentPos) {
-                                    var angleStep = (Math.PI * 2) / levelNodes.length;
-                                    var angle = nodeArrayIndex * angleStep - Math.PI;
+                                    var numSiblings = levelNodes.length;
+                                    var angleStep = (Math.PI * 2) / numSiblings;
+                                    var angle = nodeIndex * angleStep - Math.PI; // Start from left side
+
                                     var distance = levelSpacing;
                                     var x = parentPos.x + Math.cos(angle) * distance;
                                     var y = parentPos.y + Math.sin(angle) * distance;
@@ -268,52 +327,57 @@
                     });
                 });
 
-                nodes.forEach(function(node, nodeArrayIndex) {
+                // Draw connections and nodes
+                nodes.forEach(function(node) {
                     var pos = nodePositions[node.index];
-                    if (!pos) return;
+                    if (pos) {
+                        // Draw connection to parent (only for non-root nodes)
+                        if (node.depth > 0) {
+                            // Find the actual parent (most recent node with depth - 1 before this node)
+                            var parentPos = null;
+                            for (var i = node.index - 1; i >= 0; i--) {
+                                if (nodes[i].depth === node.depth - 1 && nodePositions[i]) {
+                                    parentPos = nodePositions[i];
+                                    break;
+                                }
+                            }
 
-                    if (node.depth > 0) {
-                        var parentPos = null;
-                        for (var i = nodeArrayIndex - 1; i >= 0; i--) {
-                            if (nodes[i].depth === node.depth - 1 && nodePositions[nodes[i].index]) {
-                                parentPos = nodePositions[nodes[i].index];
-                                break;
+                            if (parentPos) {
+                                svg.append('line')
+                                    .attr('x1', parentPos.x)
+                                    .attr('y1', parentPos.y)
+                                    .attr('x2', pos.x)
+                                    .attr('y2', pos.y)
+                                    .style('stroke', '#999')
+                                    .style('stroke-width', '2');
                             }
                         }
 
-                        if (parentPos) {
-                            svg.append('line')
-                                .attr('x1', parentPos.x)
-                                .attr('y1', parentPos.y)
-                                .attr('x2', pos.x)
-                                .attr('y2', pos.y)
-                                .style('stroke', '#999')
-                                .style('stroke-width', '2');
-                        }
+                        // Draw node circle
+                        var colors = ['#1f77b4', '#ff7f0e', '#2ca02c', '#d62728', '#9467bd', '#8c564b', '#e377c2', '#7f7f7f'];
+                        var color = colors[node.depth % colors.length];
+                        
+                        svg.append('circle')
+                            .attr('cx', pos.x)
+                            .attr('cy', pos.y)
+                            .attr('r', nodeRadius)
+                            .style('fill', color)
+                            .style('stroke', '#fff')
+                            .style('stroke-width', '2');
+
+                        // Draw text
+                        svg.append('text')
+                            .attr('x', pos.x + 15)
+                            .attr('y', pos.y + 4)
+                            .style('font-family', 'Arial, sans-serif')
+                            .style('font-size', node.depth === 0 ? '16px' : '14px')
+                            .style('font-weight', node.depth === 0 ? 'bold' : 'normal')
+                            .style('fill', '#333')
+                            .text(node.text);
                     }
-
-                    svg.append('circle')
-                        .attr('cx', pos.x)
-                        .attr('cy', pos.y)
-                        .attr('r', 8)
-                        .style('fill', '#1f77b4')
-                        .style('stroke', '#fff')
-                        .style('stroke-width', '2');
-
-                    svg.append('text')
-                        .attr('x', pos.x + 15)
-                        .attr('y', pos.y + 4)
-                        .style('font-family', 'Arial, sans-serif')
-                        .style('font-size', node.depth === 0 ? '16px' : '14px')
-                        .style('font-weight', node.depth === 0 ? 'bold' : 'normal')
-                        .style('fill', '#333')
-                        .text(node.text);
                 });
 
                 console.log('Markmap: Created fallback visualization');
-                if (container.dataset) {
-                    container.dataset.markmapRendered = 'true';
-                }
 
             } catch (error) {
                 console.error('Manual initialization failed:', error);
@@ -330,24 +394,17 @@
 
             var container = $container[0];
 
-            // Calculate width based on parent element to fit content area
-            var $parent = $container.parent();
-            var availableWidth = window.innerWidth * 0.9; // Default to 90% of viewport width
-            if ($parent.length > 0) {
-                var parentWidth = $parent.width(); // jQuery .width() excludes padding
-                if (parentWidth > 0) {
-                    availableWidth = parentWidth;
-                }
-            }
-            console.log('Using available width for container:', availableWidth);
+            // Get viewport dimensions for responsive sizing
+            var viewportWidth = window.innerWidth;
+            var viewportHeight = window.innerHeight;
             
-            // Calculate optimal dimensions
-            var optimalWidth = Math.max(400, availableWidth);
-            var optimalHeight = Math.max(300, Math.min(window.innerHeight * 0.6, 800));
+            // Calculate optimal dimensions based on viewport
+            var optimalWidth = Math.max(400, Math.min(viewportWidth * 0.9, 1200));
+            var optimalHeight = Math.max(300, Math.min(viewportHeight * 0.6, 800));
 
-            // Set container to use calculated space
+            // Set container to use maximum available space
             $container.css({
-                'width': optimalWidth + 'px',
+                'width': '100%',
                 'height': optimalHeight + 'px',
                 'min-width': '400px',
                 'min-height': '300px'
@@ -392,7 +449,7 @@
                 height = 300;
             }
 
-            console.log('Container dimensions validated:', width + 'x' + height, '(viewport:', window.innerWidth + 'x' + window.innerHeight + ')');
+            console.log('Container dimensions validated:', width + 'x' + height, '(viewport:', viewportWidth + 'x' + viewportHeight + ')');
             return {
                 width: width,
                 height: height,
@@ -405,45 +462,45 @@
             var container = $container[0];
             console.log('Extracting markdown from container:', container.id || 'no-id');
 
-            // Reuse cached original content if available
-            if (container.dataset && container.dataset.markmapOriginal) {
-                console.log('Using cached markdown content from data attribute');
-                return container.dataset.markmapOriginal;
-            }
-
             // Look for script tag with markdown content
             var scriptTag = $container.find('script[type="text/template"]');
             if (scriptTag.length > 0) {
                 console.log('Found script tag with content length:', scriptTag.text().length);
+                console.log('Script tag content preview:', scriptTag.text().substring(0, 200) + '...');
+                // Check if content looks like markdown (contains headers or lists)
                 var content = scriptTag.text();
-                container.dataset.markmapOriginal = content;
                 if (content.includes('#') || content.includes('- ') || content.includes('* ')) {
                     console.log('Script content appears to be markdown');
                     return content;
+                } else {
+                    console.log('Script content does not appear to be markdown, checking further...');
                 }
-                console.log('Script content does not appear to be markdown, checking further...');
             }
 
-            // Look for any script tag
+            // Look for any script tag (in case type attribute is different)
             var allScriptTags = $container.find('script');
+            console.log('Found', allScriptTags.length, 'script tags total');
             for (var i = 0; i < allScriptTags.length; i++) {
                 var script = allScriptTags.eq(i);
-                var scriptContent = script.text().trim();
-                if (scriptContent && scriptContent.length > 0) {
-                    console.log('Found script with content at index', i, 'length:', scriptContent.length);
-                    container.dataset.markmapOriginal = scriptContent;
-                    return scriptContent;
+                var content = script.text().trim();
+                if (content && content.length > 0) {
+                    console.log('Found script with content at index', i, 'length:', content.length);
+                    console.log('Script content preview:', content.substring(0, 200) + '...');
+                    return content;
                 }
             }
 
-            // Fallback to raw text content
+            // Look for direct text content (excluding script tags)
+            var textContent = '';
             var $clonedContainer = $container.clone();
-            $clonedContainer.find('script').remove();
-            var rawText = $clonedContainer.text().trim();
-            if (rawText && rawText.length > 0) {
-                console.log('No script tag found, using raw text content as fallback:', rawText.substring(0, 200) + '...');
-                container.dataset.markmapOriginal = rawText;
-                return rawText;
+            $clonedContainer.find('script').remove(); // Remove script tags
+            textContent = $clonedContainer.text().trim();
+
+            console.log('Found direct text content length:', textContent.length);
+
+            if (textContent && textContent.length > 0) {
+                console.log('Direct text content preview:', textContent.substring(0, 200) + '...');
+                return textContent;
             }
 
             console.log('No markdown content found in container');

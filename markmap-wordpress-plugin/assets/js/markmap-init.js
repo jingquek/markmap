@@ -140,16 +140,12 @@
                         if (typeof window.markmap !== 'undefined' && typeof window.markmap.renderAllUnder === 'function') {
                             console.log('Markmap: Calling renderAllUnder for container');
 
-                            // Clean up stray text nodes that might have been added by WP auto-paragraph feature
-                            for (var i = 0; i < container.childNodes.length; i++) {
-                                var node = container.childNodes[i];
-                                // If it's a text node and not just whitespace
-                                if (node.nodeType === 3 && node.textContent.trim().length > 0) {
-                                    console.log('Removing stray text node:', node.textContent.substring(0, 50) + '...');
-                                    container.removeChild(node);
-                                    i--; // Adjust index after removal
-                                }
-                            }
+                        // Test if we can extract content before calling renderAllUnder
+                        var testContent = extractMarkdownContent(container);
+                        console.log('Content available before renderAllUnder:', testContent ? 'YES (' + testContent.length + ' chars)' : 'NO');
+                        if (testContent) {
+                            console.log('First 500 chars of content:', testContent.substring(0, 500));
+                        }
 
                             try {
                                 window.markmap.renderAllUnder(container);
@@ -171,7 +167,7 @@
                                 if (afterContent) {
                                     console.log('Trying manual initialization with restored content');
                                     try {
-                                        manualInitializeMarkmap(container, afterContent);
+                                        manualInitializeMarkmap(container);
                                         console.log('Manual initialization succeeded');
                                         return; // Success, exit early
                                     } catch (manualError) {
@@ -183,7 +179,12 @@
                             }
                         } else {
                             console.warn('Autoloader not available, using manual rendering');
-                            handleFallback(container);
+                            try {
+                                manualInitializeMarkmap(container);
+                            } catch (manualError) {
+                                console.error('Manual rendering failed:', manualError);
+                                throw manualError;
+                            }
                         }
                         
                         // Remove loading class after a delay
@@ -226,24 +227,16 @@
             container.style.visibility = 'visible';
         }
 
-        // Calculate width based on parent element to fit content area
-        var parent = container.parentElement;
-        var availableWidth = window.innerWidth * 0.9; // Default to 90% of viewport width
-        if (parent) {
-            var parentStyle = window.getComputedStyle(parent);
-            var parentWidth = parent.clientWidth;
-            if (parentWidth > 0) {
-                availableWidth = parentWidth - parseFloat(parentStyle.paddingLeft) - parseFloat(parentStyle.paddingRight);
-            }
-        }
-        console.log('Using available width for container:', availableWidth);
+        // Get viewport dimensions for responsive sizing
+        var viewportWidth = window.innerWidth;
+        var viewportHeight = window.innerHeight;
+        
+        // Calculate optimal dimensions based on viewport
+        var optimalWidth = Math.max(400, Math.min(viewportWidth * 0.9, 1200));
+        var optimalHeight = Math.max(300, Math.min(viewportHeight * 0.6, 800));
 
-        // Calculate optimal dimensions
-        var optimalWidth = Math.max(400, availableWidth);
-        var optimalHeight = Math.max(300, Math.min(window.innerHeight * 0.6, 800));
-
-        // Set container to use calculated space
-        container.style.width = optimalWidth + 'px';
+        // Set container to use maximum available space
+        container.style.width = '100%';
         container.style.height = optimalHeight + 'px';
         container.style.minWidth = '400px';
         container.style.minHeight = '300px';
@@ -285,7 +278,7 @@
             height = 300;
         }
 
-        console.log('Container dimensions validated:', width + 'x' + height, '(viewport:', window.innerWidth + 'x' + window.innerHeight + ')');
+        console.log('Container dimensions validated:', width + 'x' + height, '(viewport:', viewportWidth + 'x' + viewportHeight + ')');
         return {
             width: width,
             height: height,
@@ -293,63 +286,24 @@
         };
     }
     
-    function handleFallback(container, retries) {
-        if (typeof retries === 'undefined') retries = 5;
-        var markdownContent = extractMarkdownContent(container);
-
-        if (markdownContent) {
-            console.log('Found markdown content, proceeding with manual initialization');
-            manualInitializeMarkmap(container, markdownContent);
-        } else if (retries > 0) {
-            console.log('No markdown content found, retrying in 200ms...', retries, 'retries left');
-            setTimeout(function() {
-                handleFallback(container, retries - 1);
-            }, 200);
-        } else {
-            console.error('Manual initialization failed: No markdown content found after multiple retries.');
-            showError(container, 'Failed to find mindmap content.');
-        }
-    }
 
     // Manual initialization fallback
-    function manualInitializeMarkmap(container, markdownContent) {
+    function manualInitializeMarkmap(container) {
         console.log('Markmap: Attempting manual initialization');
 
         try {
-            // Safety check for undefined content
+            // Find markdown content
+            var markdownContent = extractMarkdownContent(container);
             if (!markdownContent) {
-                throw new Error('No markdown content provided to manual initialization');
+                throw new Error('No markdown content found');
             }
 
-            // Normalize smart punctuation that WordPress may insert
-            var normalizedContent = markdownContent
-                .replace(/[\u2013\u2014\u2212]/g, '-') // en dash, em dash, minus sign to hyphen
-                .replace(/[\u2022\u2023\u2043\u2219]/g, '- ') // bullet variants
-                .replace(/[\u2018\u2019\u201A\u2032]/g, "'")
-                .replace(/[\u201C\u201D\u201E\u2033]/g, '"');
-
-            // Pre-process content: Re-insert newlines before headers and list items
-            var processedContent = normalizedContent
-                .replace(/(#+)/g, '\n$1')
-                .replace(/(\s*-|\s*\*)/g, '\n$1')
-                .trim();
-            console.log('Processed markdown content with restored newlines:', processedContent);
-
-            console.log('Markmap: Found markdown content for manual rendering, length:', processedContent.length);
+            console.log('Markmap: Found markdown content for manual rendering, length:', markdownContent.length);
 
             // Ensure container has proper dimensions first
             var dimensions = ensureContainerDimensions(container);
             if (!dimensions) {
                 throw new Error('Failed to set valid container dimensions');
-            }
-
-            // Clean up the container before drawing
-            for (var i = 0; i < container.childNodes.length; i++) {
-                var node = container.childNodes[i];
-                if (node.nodeType === 3 && node.textContent.trim().length > 0) {
-                    container.removeChild(node);
-                    i--; // Adjust index
-                }
             }
 
             // Create SVG with proper dimensions
@@ -364,7 +318,10 @@
                 .style('max-height', 'none');
 
             // Parse markdown content into hierarchical structure
-            var lines = processedContent.split('\n');
+            console.log('Raw markdown content:', markdownContent);
+            console.log('Content length:', markdownContent.length);
+
+            var lines = markdownContent.split('\n');
             console.log('Split into', lines.length, 'lines');
             console.log('First few lines:', lines.slice(0, 5));
 
@@ -477,14 +434,14 @@
             });
 
             // Draw connections and nodes
-            nodes.forEach(function(node, nodeArrayIndex) {
+            nodes.forEach(function(node) {
                 var pos = nodePositions[node.index];
                 if (pos) {
                     // Draw connection to parent (only for non-root nodes)
                     if (node.depth > 0) {
                         // Find the actual parent (most recent node with depth - 1 before this node)
                         var parentPos = null;
-                        for (var i = nodeArrayIndex - 1; i >= 0; i--) {
+                        for (var i = node.index - 1; i >= 0; i--) {
                             if (nodes[i].depth === node.depth - 1 && nodePositions[i]) {
                                 parentPos = nodePositions[i];
                                 break;
@@ -538,40 +495,51 @@
     function extractMarkdownContent(container) {
         console.log('Extracting markdown from container:', container.id || 'no-id');
 
-        // Reuse cached original content if available
-        if (container.dataset && container.dataset.markmapOriginal) {
-            console.log('Using cached markdown content from data attribute');
-            return container.dataset.markmapOriginal;
+        // Look for script tag with markdown content
+        var scriptTag = container.querySelector('script[type="text/template"]');
+        if (scriptTag) {
+            console.log('Found script tag with content length:', scriptTag.textContent.length);
+            console.log('Script tag content preview:', scriptTag.textContent.substring(0, 200) + '...');
+            // Check if content looks like markdown (contains headers or lists)
+            if (scriptTag.textContent.includes('#') || scriptTag.textContent.includes('- ') || scriptTag.textContent.includes('* ')) {
+                console.log('Script content appears to be markdown');
+                return scriptTag.textContent;
+            } else {
+                console.log('Script content does not appear to be markdown, checking further...');
+            }
         }
 
-        // Prefer script tag with markdown content
-        var scriptTag = container.querySelector('script[type="text/template"]');
-        if (scriptTag && scriptTag.textContent.trim().length > 0) {
-            console.log('Found script tag with content length:', scriptTag.textContent.length);
-            container.dataset.markmapOriginal = scriptTag.textContent;
-            return scriptTag.textContent;
-        }
-        
-        // Fallback to any script tag
+        // Look for any script tag (in case type attribute is different)
         var allScriptTags = container.querySelectorAll('script');
+        console.log('Found', allScriptTags.length, 'script tags total');
         for (var i = 0; i < allScriptTags.length; i++) {
             var script = allScriptTags[i];
             if (script.textContent && script.textContent.trim().length > 0) {
                 console.log('Found script with content at index', i, 'length:', script.textContent.length);
-                container.dataset.markmapOriginal = script.textContent;
+                console.log('Script content preview:', script.textContent.substring(0, 200) + '...');
                 return script.textContent;
             }
         }
-        
-        // As a last resort, use direct text content
-        var clonedContainer = container.cloneNode(true);
-        var scriptsInClone = clonedContainer.querySelectorAll('script');
-        scriptsInClone.forEach(function(s) { s.remove(); });
-        var textContent = clonedContainer.textContent.trim();
-        
-        if (textContent.length > 0) {
-            console.log('No script tag found, using raw text content as last resort:', textContent.substring(0, 200) + '...');
-            container.dataset.markmapOriginal = textContent;
+
+        // Look for direct text content (excluding script tags)
+        var textContent = '';
+        var walker = document.createTreeWalker(
+            container,
+            NodeFilter.SHOW_TEXT,
+            null,
+            false
+        );
+
+        var node;
+        while (node = walker.nextNode()) {
+            textContent += node.textContent;
+        }
+
+        textContent = textContent.trim();
+        console.log('Found direct text content length:', textContent.length);
+
+        if (textContent && textContent.length > 0) {
+            console.log('Direct text content preview:', textContent.substring(0, 200) + '...');
             return textContent;
         }
 
