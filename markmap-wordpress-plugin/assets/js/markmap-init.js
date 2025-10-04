@@ -353,8 +353,7 @@
             console.log('Content length:', markdownContent.length);
 
             var lines = markdownContent.split('\n');
-            console.log('Split into', lines.length, 'lines');
-            console.log('First few lines:', lines.slice(0, 5));
+            // Debug info removed to prevent text display
 
             var nodes = [];
             var currentHeaderStack = [];
@@ -580,9 +579,9 @@
         textContent = textContent.trim();
         console.log('Found direct text content length:', textContent.length);
 
-        if (textContent && textContent.length > 0) {
-            console.log('Direct text content preview:', textContent.substring(0, 200) + '...');
-            return textContent;
+       // if (textContent && textContent.length > 0) {
+       //     console.log('Direct text content preview:', textContent.substring(0, 200) + '...');
+       //     return textContent;
         }
 
         console.log('No markdown content found in container');

@@ -250,8 +250,7 @@
                 console.log('Content length:', markdownContent.length);
 
                 var lines = markdownContent.split('\n');
-                console.log('Split into', lines.length, 'lines');
-                console.log('First few lines:', lines.slice(0, 5));
+                // Debug info removed to prevent text display
 
                 var nodes = [];
                 var currentHeaderStack = [];
